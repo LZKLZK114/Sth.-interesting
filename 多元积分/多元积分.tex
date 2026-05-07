@@ -1,0 +1,1673 @@
+\documentclass[a4paper,12pt]{article}
+
+\usepackage{fontspec}
+\usepackage{ctex}
+\usepackage{framed}
+\usepackage{xeCJK}
+\usepackage{sectsty}
+\sectionfont{\raggedright}
+\usepackage{geometry}
+\usepackage{braket}
+\usepackage{xcolor}
+\geometry{
+    a4paper,
+    top=2.5cm,    % 上边距：默认很大，改成2cm、1.5cm都可以
+    bottom=2.5cm,
+    left=3cm,
+    right=3cm
+}
+\renewcommand{\thesubsection}{(\arabic{subsection})}
+\renewcommand{\thesubsubsection}{\arabic{subsubsection}\text{.}\relax}
+
+%首行缩进
+\usepackage{indentfirst}
+\setlength{\parindent}{2em}
+% 核心：行距1.25（同款舒适行距）
+\linespread{1.25}\selectfont
+% 段间距微调
+\setlength{\parskip}{0.3em}
+%English
+\setmainfont{Times New Roman}
+
+%中文
+\setCJKmainfont{SimSun}[
+    BoldFont=SimHei
+]
+\setCJKsansfont{SimHei}
+
+%Math
+\usepackage{unicode-math}
+\setmathfont{Latin Modern Math}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\renewcommand{\thesection}{\chinese{section}、}
+\begin{document}    
+   \title{多元函数积分从入门到入土}
+   \author{仅作快速理解，远远不够数学严谨性，以下内容前提都是实数域上。}
+   \date{}
+   \maketitle
+   \section{雅可比行列式}
+      \subsection{背景}
+          \subsubsection{高维欧氏空间}
+              最简单的，数轴上点的坐标可以用一个数，或者说一维向量来表示，这就是一维欧氏空间。
+              
+              平面上的点坐标用一个二维向量\((x_1,x_2)\)表示，这就是二维欧氏空间。
+
+              空间中的点用一个三维向量\((x_1,x_2,x_3)\)表示，这就是三维欧氏空间。
+
+              以此类推，n维欧氏空间就是用一个n维向量\((x_1,x_2,\cdots.x_n)\)来表示点的高维空间。
+
+              \textbf{P.S.}欧氏空间的重要特性是可以在里面定义内积:\(<\vec{a},\vec{b}>=a_1b_1+a_2b_2+\cdots+a_nb_n\)
+          \subsubsection{函数与映射}
+              我们都学过函数是一种映射，通俗地说，输入一个m维欧氏空间的点（自变量），输出一个n维欧氏空间的点（因变量），不妨记作\(\mathbb{R}^{m\to n}\)
+
+              以前学的函数都是\(\mathbb{R}^{1\to 1}\)的，这样的话导数就很好计算了:\(f'(x)=\frac{df}{dx}\)
+
+              接下来考察这样一种常见的函数:\[
+              \begin{cases}
+                x=r\cos\theta\\
+                y=r\sin\theta
+              \end{cases}
+              \]输入\((r,\theta)\)是二维的，输出\((x,y)\)是二维的,我们记\(\vec{r}=(r,\theta),\vec{x}=(x,y)\)\\
+              \(\implies \vec{x}=f(\vec{r})\)
+
+              该如何求导？导数应该记录每个因变量与每个自变量的关系！
+
+              那我们就把因变量和自变量两两组合！
+
+              描述这种两两组合的数学形式，矩阵是很好的选择：
+              \[f'(\vec{r})=\frac{\partial \vec{x}}{\partial\vec{r}}=\frac{\partial(x,y)}{\partial(r,\theta)}=\begin{pmatrix}
+                \frac{\partial x}{\partial r} & \frac{\partial x}{\partial \theta}\\
+                \frac{\partial y}{\partial r} & \frac{\partial y}{\partial \theta}
+              \end{pmatrix}=\begin{pmatrix}
+                \cos\theta & -r\sin\theta\\
+                \sin\theta & r\cos\theta
+              \end{pmatrix}\]
+            \subsubsection{雅可比矩阵}
+              我们总计一下，不只是上面\(\mathbb{R}^{2\to 2}\)的映射，任意一个输入m维向量，输出n维向量的函数，都可以用类似的矩阵去描述它的导数:
+
+              对于一个函数:\(\vec{f}=\mathbf{f}(\vec{x}),\vec{f}=(f_1,f_2,\cdots,f_n),\vec{x}=(x_1,x_2,\cdots,x_m)\),这是一个\(m\to n\)的映射。它的一阶导我们称为他的\textbf{雅可比矩阵:}\[
+              J=\frac{\partial \vec{f}}{\partial\vec{x}}=\frac{\partial(f_1,f_2,\cdots,f_n)}{\partial(x_1,x_2,\cdots,x_m)}=\begin{pmatrix}
+                \frac{\partial f_1}{\partial x_1} & \frac{\partial f_1}{\partial x_2} & \cdots & \frac{\partial f_1}{\partial x_m}\\
+                \frac{\partial f_2}{\partial x_1} & \frac{\partial f_2}{\partial x_2} & \cdots & \frac{\partial f_2}{\partial x_m}\\
+                \cdots & \cdots & \cdots & \cdots\\
+                \frac{\partial f_n}{\partial x_1} & \frac{\partial f_n}{\partial x_2} & \cdots & \frac{\partial f_n}{\partial x_m}\\
+              \end{pmatrix}
+              \]
+              即\(J_{ij}=\frac{\partial f_i}{\partial x_j}\),\(J\)是一个\(n\times m\)的矩阵。
+              \begin{framed}
+                框中内容仅为补充，可忽略。
+
+                其实雅可比矩阵的诞生最本质的角度是张量的运算，这里有一个很好的关于张量的科普视频:
+                BV1zu2SBpExa
+
+                矩阵，或者更高维度的矩阵，也可以理解为计算机中的高维数组，可以理解为特定坐标系下对张量的一种表示方法。
+              \end{framed}
+            \subsubsection{雅可比行列式}
+              雅可比矩阵的行列式就叫雅可比行列式。
+
+              \begin{framed}
+                补充(你当然可以跳过这一部分):
+
+                当然只有方阵才有雅可比行列式了。可是为什么呢？雅可比行列式，或者说行列式的意义是什么？
+
+                \textbf{行列式表示经过这个矩阵变换前后，一个平行多面体的体积比。}
+
+                \textbf{体积公理：}
+                    
+                对一个n个向量\(\vec{v}_1,\vec{v}_2,\cdots,\vec{v}_n\)张成的平行多面体，其有向体积（涉及定向）为\(V(\vec{v}_1,\cdots,\vec{v}_n)\)，他必须满足以下三条公理：
+
+                1.标准单位立方体体积为1:\(V(\vec{e}_1,\cdots,\vec{e}_n)=1\)
+
+                2.多线性:对任意一个向量线性，可以数乘或者加减法分解
+
+                3.反对称性：交换两个向量位置，体积变号\(\implies\)有两个相同向量则体积为0
+
+                这三个公理，在欧氏空间中只有一个函数满足，就是\textbf{行列式}。
+
+                推及到雅可比行列式，他自然表示两个面积微元的比值，比如极坐标换元的雅可比矩阵，行列式为\(r,\)那么\(dxdy=rdrd\theta,\)即\(r=|J|=\left|\frac{\partial(x,y)}{\partial(r,\theta)}\right|\)
+
+                不满秩的方阵，其列向量组成的多面体都被压扁降维了，自然体积比是0.
+
+                那么非方阵呢？
+
+                这就说来话长，我们会选择Gram矩阵的行列式去描述他的体积平方，或者说用奇异值去描述体积，这里不做展开。
+              \end{framed}
+              他最大的作用当然是在\textbf{重积分}中了。
+
+              极坐标，球坐标，椭球坐标……这些乱七八糟换元背后的系数，如果我们都要记忆未免太不优雅了，如何得到一个普适的换元的解决方案呢？
+
+              重积分本质是\(\int\limits_{D} f d\sigma\),表示任意维重积分在某个区域D上。
+
+              \(d\sigma\)就是对应维度的\textbf{体积元},一维是\(dx\),微小长度,二维是\(dxdy\)，微小面积，三维\(dxdydz\)是微小体积……
+
+              推及到雅可比行列式，他自然表示两个面积微元的比值，我们要用绝对值去消去定向的正负号，因为重积分是不涉及方向的。比如极坐标换元的雅可比矩阵，行列式为\(r,\)那么\(dxdy=rdrd\theta,\)即\(r=|J|=\left|\frac{\partial(x,y)}{\partial(r,\theta)}\right|\)
+              
+              只是记忆的话很简单，不需要什么反函数倒来倒去,比如：\[
+              \frac{dxdy}{dmdn}=\left|\frac{\partial(x,y)}{\partial(m,n)}\right|=|J|
+              \]然后用m,n表示x,y即可。
+
+              这样可以任意的实现换元，比如我观察到某些题中\(m=x+y,n=xy\)可以极大简化式子，我们就可以直接换元，然后利用雅可比矩阵直接得到换元后新的积分式。
+
+              \begin{framed}
+                赠送一道例题喵:
+                设\(\Omega=\{(x,y,z)\left.\right|0\le x-y\le 1,0\le x-z\le 1,0 \le x+y+z \le 1\}.\text{求}I=\iiint\limits_{\Omega}(x+y+z)\cos((x+y+z)^2)dxdydz\)
+
+                解:设\(\begin{cases}
+                  a=x-y\\
+                  b=x-z\\
+                  c=x+y+z
+                \end{cases}\implies\begin{cases}
+                  x=\frac{a+b+c}{3}\\
+                  y=\frac{-2a+b+c}{3}\\
+                  z=\frac{a-2b+c}{3}
+                \end{cases}\)
+
+                则\(J(\frac{x,y,z}{a,b,c})=\begin{pmatrix}
+                  \frac{1}{3} & \frac{1}{3} & \frac{1}{3}\\
+                  \frac{-2}{3} & \frac{1}{3} & \frac{1}{3}\\
+                  \frac{1}{3} & \frac{-2}{3} & \frac{1}{3}
+                \end{pmatrix}=\frac{1}{3}\implies dxdydz=\frac{1}{3}dadbdc\)
+
+                \(\Omega'=\{(a,b,c)\left.\right|0\le a\le 1,0\le b\le 1,0\le c\le 1\}\)
+
+                \(I=\int_{\,0}^{1}da\int_{\,0}^{1}db\int_{\,0}^{1}\frac{1}{3}c\cos c^2dc=\frac{\sin 1}{6}.\)
+              \end{framed}
+
+   \section{二重积分与三重积分}
+      \subsection{从定积分到重积分}
+          \subsubsection{一维积分：长度的加权}
+              我们先回忆最熟悉的一维积分：
+              \[
+              \int_a^b f(x)dx
+              \]
+
+              它本质上是在做什么？
+
+              把区间\([a,b]\)切成无数极小线段，每一小段长度为\(dx\)，然后求：
+              \[
+              \sum f(x)\Delta x
+              \]
+
+              取极限后得到积分。
+
+              当我们把函数值看成某种权重时候：
+
+              \[
+              \text{积分}=\sum\text{函数值}\times\text{微元}
+              \]
+
+              这里：
+              \[
+              dx=\text{长度微元}
+              \]
+
+              可以理解为“极小长度”在一个区间上的加权平均。
+
+          \subsubsection{二维积分：面积上的累加}
+              那么二维情况呢？
+
+              现在函数变成：
+              \[
+              z=f(x,y)
+              \]
+
+              自变量不再是一个数，而是一个二维点。
+
+              积分区域也从区间变成平面区域：
+              \[
+              D\subset\mathbb{R}^2
+              \]
+
+              于是我们把平面切成无数极小小矩形：
+
+              每一个小矩形面积为：
+              \[
+              d\sigma=dxdy
+              \]
+
+              然后在每个小块上累加：
+              \[
+              \sum f(x,y)\Delta x\Delta y
+              \]
+
+              取极限后：
+              \[
+              \iint\limits_D f(x,y)dxdy
+              \]
+
+              这就是二重积分。
+
+              它的本质仍然是：
+
+              \[
+              \sum\text{函数值}\times\text{面积微元}
+              \]
+
+              只不过：
+              \[
+              dxdy=\text{二维面积微元}
+              \]
+
+          \subsubsection{三维积分：体积上的累加}
+              同理。
+
+              如果函数是：
+              \[
+              f(x,y,z)
+              \]
+
+              区域变成：
+              \[
+              \Omega\subset\mathbb{R}^3
+              \]
+
+              我们把空间切成无数小立方体：
+
+              每一个小块体积：
+              \[
+              dV=dxdydz
+              \]
+
+              然后求和：
+              \[
+              \sum f(x,y,z)\Delta x\Delta y\Delta z
+              \]
+
+              取极限得到：
+              \[
+              \iiint\limits_{\Omega}f(x,y,z)dxdydz
+              \]
+
+              这就是三重积分。
+
+              本质仍然不变：
+
+              \[
+              \sum\text{函数值}\times\text{体积微元}
+              \]
+
+              只是现在：
+              \[
+              dxdydz=\text{三维体积微元}
+              \]
+
+              \textbf{当我们把被积函数看成权重的时候，重积分就是一块区域的加权平均！}
+      \subsection{重积分的计算}
+          \subsubsection{直角坐标下的累次积分}
+              重积分真正计算时，不会直接算。
+
+              而是转化成：
+              \[
+              \int\int \to \int(\int)
+              \]
+
+              即：
+              \[
+              \iint\limits_D f(x,y)dxdy
+              \]
+
+              转化成两个定积分。
+
+              例如：
+              \[
+              D=\{(x,y)|a\le x\le b,\varphi_1(x)\le y\le \varphi_2(x)\}
+              \]
+
+              则：
+              \[
+              \iint\limits_D f(x,y)dxdy
+              =
+              \int_a^b dx
+              \int_{\varphi_1(x)}^{\varphi_2(x)}
+              f(x,y)dy
+              \]
+
+              注意积分顺序：
+
+              先对\(y\)积分，
+              再对\(x\)积分。
+
+              本质上就是：
+
+              对每个固定的\(x\)，
+              先沿竖直方向求和。
+
+          \subsubsection{积分区域才是真正的难点}
+              实际上：
+
+              重积分最大的难点往往不是积分本身。
+
+              而是：
+              \[
+              \textbf{画积分区域}
+              \]
+
+              能直接画出图当然是很好的，但是如果不容易画呢？
+
+              其实，我们拆成定积分，本质需要的不过是每个变量的严格取值范围。无非是先确定一个变量的取值范围，然后把他当成可以放到积分限里面的常数，去找下一个变量的取值范围……
+
+              所以，如果代数上方便找取值范围就直接找，否则\textbf{换元}。
+
+              无论什么换元方法，统一用雅可比矩阵处理即可。
+
+    
+      \subsection{最后的总结}
+          \subsubsection{重积分本质}
+              所有重积分本质都只有一句话：
+
+              \[
+              \text{函数值}\times\text{几何微元}
+              \]
+
+              一维：
+              \[
+              dx
+              \]
+
+              二维：
+              \[
+              dxdy
+              \]
+
+              三维：
+              \[
+              dxdydz
+              \]
+
+              曲线坐标：
+              \[
+              d\sigma=|J|dudv
+              \]
+
+              高维：
+              \[
+              dV=|J|du_1du_2\cdots du_n
+              \]
+
+              而雅可比行列式：
+
+              本质上就是：
+              \[
+              \textbf{体积伸缩率}
+              \]
+
+              所有换元公式背后，
+              都是这一件事。
+    \section{曲线积分}
+      \subsection{第一类曲线积分:本质重积分，对曲线的加权平均。}
+          我们上面提到重积分，不管几重积分，都是拿函数值当权重，对一个区域加权平均（当然这里可没要求权重累积为1），这里的第一类曲线积分和后面的第一类曲面积分都是这样的，只不过把平均区域从直线和平面换成了曲线和曲面，所以他两没有定向问题。
+
+          至于第二类曲线/面积分，那就是另一回事了，暂且按下不表。
+          \subsubsection{定义与直观理解:}
+              一条曲线L，可以是空间中的或者平面上的，都一样。把这个L上的函数值乘以曲线微元\(ds\)再累计起来就是了:\[
+              \int_L fds
+              \]
+
+              如果这个曲线成环了，我们也可以写成
+              \[\oint_L fds\]
+          \subsubsection{计算方法：参数化}
+              参数化，是对曲面、曲线积分的最常用计算方法。顾名思义，就是用一个参数方程表示曲面曲线。
+
+              曲线再怎样也是个一维的玩意，只能定义长度，所以我们只需要一个参数就可以操控他。对于我们会算的几乎所有曲线都是性质良好的，可以直接写成这样一个参数方程:\[
+              \begin{cases}
+                x=x(t)\\
+                y=y(t)\\
+                z=z(t)
+              \end{cases}
+              \]
+              然后，在t的取值范围上从小到大积分就可以了。t的取值范围可不会像曲线一样首尾相接。（一定是t从小到大积分，因为这里的积分是不涉及方向的）
+
+              欸，那\(ds\)怎么办？
+
+              \textbf{弧微分公式：}
+              \[ds=\sqrt{(dx)^2+(dy)^2+(dz)^2}=\sqrt{(\frac{dx}{dt})^2+(\frac{dy}{dt})^2+(\frac{dz}{dt})^2}dt\]
+              也可以写成\[ds=\sqrt{x'^2+y'^2+z'^2}dt\]
+
+              带回去，算完了，直接变成关于t的定积分。
+
+              至于弧微分公式的证明吗，大家学定积分时候自然学过，这里的勾股定理还是很容易记住的。
+        \subsection{第二类曲线积分：投影的累积}
+              先把第二类曲线积分的样子摆在开头:\[\int_{L+}\vec{f}d\vec{s}\]
+          \subsubsection{被积函数：向量场}
+              你猜他为什么叫第二类曲线积分，第二类曲面积分?
+
+              因为他的被积函数本身不是一个\textbf{数量},而是一个\textbf{向量}。
+
+              上面的重积分，我们都认为每个点对应一个函数值，这个模型叫\textbf{数量场},或者说\textbf{标量场}。
+
+              而这里，每个点对应一个\textbf{向量}，维度和空间维度相同。
+
+              这个模型就叫\textbf{向量场}。
+          \subsubsection{\(d\vec{s}\)是何意味？}
+              \[d\vec{s}=(dx,dy,dz)(\text{二维空间中是}(dx,dy))\]
+              为了省事我们这里都按二维空间的情况算了，三维空间同理。
+
+              实际上我们常用的是参数化后的形式。\[
+              d\vec{s}=\frac{d\vec{s}}{dt}dt=(x',y')dt
+              \]这下看懂了，这是\textbf{切向量},模长为弧微分ds
+
+              这里用到了被积函数向量与切向量的内积，这个内积可以理解成被积向量在切向\textbf{投影}与切向量模长的乘积。切向量模长就是弧微分，那么实际上就是被积向量的投影与弧微分乘积的求和。
+
+              如果把被积向量认为是一个力场，那么不就是一个物体在里面按积分路径走一遍之后力场对他做的功吗？！
+
+              也就是形容一个场在对应积分路径上的累积效应，这就是第二类曲线积分的实际意义。
+          \subsubsection{怎么计算？}
+              其实计算方法就藏在上面的描述中。
+
+              参数化。
+
+              令被积向量\(\vec{f}=(P,Q),\int_{L+}\vec{f}d\vec{s}=\int_{L+}Pdx+Qdy\),根据上面的参数化方法，实际上可以直接写成\[
+              \int_{L+}Pdx+Qdy=\int_{\,t_0}^{t_1}(Px'+Qy')dt
+              \]
+          \subsubsection{一种神秘的情况:}
+              多元函数微分的时候，我们似乎学过，对一个函数\(u(x,y)\)\[du=\frac{\partial u}{\partial x}dx+\frac{\partial u}{\partial y}dy\]
+              那我们这里的积分对象\(Pdx+Qdy\)和这玩意长得很像啊，能不能找到一个du呢?
+
+              其实，这有更强的一点要求:\(u(x,y)\)的二阶导可交换，否则我们无法通过简单的逐次积分得到一个良好的原函数u。
+
+              这也就是要求\(\frac{\partial Q}{\partial x}=\frac{\partial P}{\partial y}\),然后就变成了\(\int_{L+}du\),很显然，直接用终点的函数值减去起点的函数值就可以了。
+
+              我们会发现这种情况下积分值与路径无关，只和起点，终点有关。这实际上就是我们高中物理见过的保守场:做功与路径无关。而u就叫做势函数，比如我们高中的电势能，两点电势能差一定时，无论什么路径移动过去电场力做功都一样。
+
+              赠送一个例题吧:\begin{framed}
+                  计算\(\int_L(2xydx+x^2dy)\),L为抛物线\(y=x^2\)上从(0,0)到(1,1)的点。
+
+                  解:\(\frac{\partial Q}{\partial x}=2x=\frac{\partial P}{\partial y}\),符合条件，接下来找原函数u.
+                  
+                  \(P=2xy=u'_x\implies u=x^2y+C(y)\)
+
+                  \(u'_y=x^2\implies C'(y)=0\implies C(y)=C\),我们在算定积分，常数C不重要。
+
+                  于是原式=\(\int_{\,(0,0)}^{(1,1)}du=u(1,1)-u(0,0)=1\)
+              \end{framed}
+          \subsubsection{格林公式}
+              只有这一种计算方法吗？当然不是，对于闭合曲线积分，我们存在一些可以将其直接化为重积分、曲面积分的方案。
+
+              对于二维平面上的曲线，这种方法叫 \textbf{格林公式:}
+              \[\oint_{L+}=\iint\limits_{D}(\frac{\partial Q}{\partial x}-\frac{\partial P}{\partial y})dxdy\]
+              D是闭合曲线L的\textbf{内部}，也就是沿着L的方向走，区域D始终在我们的左手边。
+              \begin{framed}
+                  可见这个内部与L的定向密切相关。事实上L的正向意味着沿着L走的话，我们的左手边一定是内部。从这个可以推出L的正向一般指的是逆时针。
+
+                  当然有反例，考虑一个圆环，内部小圆周的正向其实应该是顺时针，对圆环部分来说。而对内部小圆来说，正向又变成逆时针。
+              \end{framed}
+              格林公式有严格的使用条件，我们只是使用的话一般只关注这几点:
+
+              1.区域D分段光滑(一般是满足的)
+
+              \textbf{2.P,Q在区域内部处处有定义且可导}
+              
+              第二点格外重要，否则就会误用格林公式导致错误。或者说，正是因为第二点，我们才有了挖洞的方法。
+
+              \begin{framed}
+                实际上读者如果学过复变函数的话看这里会极其眼熟，\(\frac{\partial Q}{\partial x}=\frac{\partial P}{\partial y}\)神似柯西黎曼条件，格林公式的挖洞也像极了留数定理，实际上他们确实有共同性（）
+
+                不过作者留数定理太久没用已经忘了……也暂时懒得复习了……所以感兴趣的可以自己查找（）
+              \end{framed}
+
+              我们来看一个挖洞法的经典例题:
+              \begin{framed}
+              计算曲线积分：
+\[
+I=\oint\limits_{C}
+\frac{-y\,dx+x\,dy}{x^2+y^2}
+\]
+其中\(C\)为单位圆：
+\[
+x^2+y^2=1
+\]
+取逆时针方向。
+
+\textbf{直接观察}
+
+记：
+\[
+P(x,y)=\frac{-y}{x^2+y^2},
+\qquad
+Q(x,y)=\frac{x}{x^2+y^2}
+\]
+
+容易计算：
+\[
+\frac{\partial Q}{\partial x}
+=
+\frac{y^2-x^2}{(x^2+y^2)^2}
+\]
+
+\[
+\frac{\partial P}{\partial y}
+=
+\frac{y^2-x^2}{(x^2+y^2)^2}
+\]
+
+因此：
+\[
+\frac{\partial Q}{\partial x}
+=
+\frac{\partial P}{\partial y}
+\]
+
+看起来似乎可以直接使用格林公式：
+
+\[
+\oint_C Pdx+Qdy
+=
+\iint_D
+\left(
+\frac{\partial Q}{\partial x}
+-
+\frac{\partial P}{\partial y}
+\right)
+dxdy
+=0
+\]
+
+但是这里有一个致命问题：
+
+\[
+(x,y)=(0,0)
+\]
+
+处分母为0。
+
+即：
+
+\[
+P,Q
+\]
+
+在原点没有定义。
+
+而原点恰好位于积分区域内部。
+
+所以：
+
+\[
+\textbf{不能直接使用格林公式！}
+\]
+
+\textbf{挖洞法}
+
+解决方法：
+
+在原点附近挖掉一个半径为\(\varepsilon\)的小圆：
+
+\[
+x^2+y^2=\varepsilon^2
+\]
+
+设：
+
+\[
+D_\varepsilon
+=
+\{
+\varepsilon\le \sqrt{x^2+y^2}\le1
+\}
+\]
+
+边界由两部分组成：
+
+\[
+\partial D_\varepsilon=C+C_\varepsilon
+\]
+
+其中：
+
+\begin{itemize}
+  \item 外边界\(C\)：逆时针
+  \item 内边界\(C_\varepsilon\)：顺时针
+\end{itemize}
+
+此时：
+
+\[
+P,Q
+\]
+
+在整个挖洞区域内光滑。
+
+于是终于可以使用格林公式：
+
+\[
+\oint_C Pdx+Qdy
++
+\oint_{C_\varepsilon}Pdx+Qdy
+=
+\iint_{D_\varepsilon}
+\left(
+\frac{\partial Q}{\partial x}
+-
+\frac{\partial P}{\partial y}
+\right)
+dxdy
+\]
+
+而：
+
+\[
+\frac{\partial Q}{\partial x}
+-
+\frac{\partial P}{\partial y}
+=0
+\]
+
+因此：
+
+\[
+\oint_C Pdx+Qdy
+=
+-
+\oint_{C_\varepsilon}Pdx+Qdy
+\]
+
+\textbf{计算小圆积分}
+
+参数化小圆：
+
+由于小圆方向是顺时针：
+
+\[
+\begin{cases}
+x=\varepsilon\cos t\\
+y=-\varepsilon\sin t
+\end{cases}
+\qquad
+0\le t\le2\pi
+\]
+
+则：
+
+\[
+dx=-\varepsilon\sin t\,dt
+\]
+
+\[
+dy=-\varepsilon\cos t\,dt
+\]
+
+并且：
+
+\[
+x^2+y^2=\varepsilon^2
+\]
+
+代入：
+
+\[
+\oint_{C_\varepsilon}
+\frac{-y\,dx+x\,dy}{x^2+y^2}
+\]
+
+分子：
+
+\[
+-y\,dx+x\,dy
+\]
+
+变成：
+
+\[
+(-(-\varepsilon\sin t))
+(-\varepsilon\sin t\,dt)
++
+(\varepsilon\cos t)
+(-\varepsilon\cos t\,dt)
+\]
+
+即：
+
+\[
+-\varepsilon^2\sin^2 t\,dt
+-\varepsilon^2\cos^2 t\,dt
+\]
+
+所以：
+
+\[
+-y\,dx+x\,dy
+=
+-\varepsilon^2dt
+\]
+
+除以：
+
+\[
+x^2+y^2=\varepsilon^2
+\]
+
+得到：
+
+\[
+\oint_{C_\varepsilon}
+\frac{-y\,dx+x\,dy}{x^2+y^2}
+=
+\int_0^{2\pi}(-1)\,dt
+=-2\pi
+\]
+
+因此：
+
+\[
+I
+=
+-\left(-2\pi\right)
+=
+2\pi
+\]
+
+\textbf{最终答案}
+
+\[
+\boxed{
+\oint\limits_C
+\frac{-y\,dx+x\,dy}{x^2+y^2}
+=
+2\pi
+}
+\]
+
+这个积分非常经典。
+
+虽然：
+\[
+\frac{\partial Q}{\partial x}
+=
+\frac{\partial P}{\partial y}
+\]
+
+但并不意味着积分一定为0。
+
+关键在于：
+
+原点是奇点。
+\end{framed}
+当然，也可以通过补充路径，让原题变成闭合曲线上的积分，利用格林公式简化计算，然后再减去新补充的路径。在此不再赘述。
+\subsubsection{斯托克斯公式}
+我们首先介绍旋度:\(rot\vec{f}\).这里\(\vec{f}=(P,Q,R)\)
+
+一个向量函数的旋度定义为\(rot\vec{f}=\nabla\times\vec{f}\)，表示叉乘。\(\nabla=(\partial_x,\partial_y,\partial_z)\)表示梯度算子。我们一般只在三维空间中讨论旋度。
+
+所以我们可以把这里的叉乘表示成:\[
+  \nabla\times\vec{f}=\begin{vmatrix}
+    \vec{i} & \vec{j} & \vec{k}\\
+    \partial_x & \partial_y & \partial_z\\
+    P & Q & R
+  \end{vmatrix}
+\],i j k就是三维欧氏空间的三个单位向量。
+
+有关旋度的进一步理解见下框\begin{framed}
+\textbf{旋度的本质：单位面积环量密度}
+
+设二维向量场：
+\[
+\vec{F}=(P(x,y),Q(x,y))
+\]
+
+取点\((x,y)\)附近一个边长分别为\(dx,dy\)的无穷小矩形，逆时针计算边界环量：
+
+\[
+\oint_{\partial D}Pdx+Qdy
+\]
+
+分别计算四条边：
+
+下边：
+\[
+\int Pdx\approx P(x,y)dx
+\]
+
+右边：
+\[
+\int Qdy\approx Q(x+dx,y)dy
+\]
+
+上边（方向相反）：
+\[
+-\int Pdx\approx -P(x,y+dy)dx
+\]
+
+左边（方向相反）：
+\[
+-\int Qdy\approx -Q(x,y)dy
+\]
+
+总环量：
+
+\[
+\oint_{\partial D}Pdx+Qdy
+\approx
+\left(
+Q(x+dx,y)-Q(x,y)
+\right)dy
+-
+\left(
+P(x,y+dy)-P(x,y)
+\right)dx
+\]
+
+利用定义：
+
+\[
+Q(x+dx,y)-Q(x,y)\approx Q_xdx
+\]
+
+\[
+P(x,y+dy)-P(x,y)\approx P_ydy
+\]
+
+于是：
+
+\[
+\oint_{\partial D}Pdx+Qdy
+\approx
+(Q_x-P_y)dxdy
+\]
+
+两边除以面积微元：
+
+\[
+\frac{
+\oint_{\partial D}Pdx+Qdy
+}{dxdy}
+\approx
+Q_x-P_y
+\]
+
+令：
+
+\[
+dxdy\to0
+\]
+
+得到：
+
+\[
+\boxed{
+\lim_{|D|\to0}
+\frac{
+\oint_{\partial D}Pdx+Qdy
+}{|D|}
+=
+\frac{\partial Q}{\partial x}
+-
+\frac{\partial P}{\partial y}
+}
+\]
+
+这就是二维旋度。
+
+因此：
+
+\[
+\boxed{
+\text{旋度=单位面积上的环量密度}
+}
+\]
+\end{framed}
+我们注意到格林公式中出现了旋度的第三个分量，这恰恰是因为格林公式是斯托克斯公式在xOy平面上的特例。接下来我们讲斯托克斯公式。
+
+\[
+\boxed{
+\oint\limits_{\partial S}
+\vec{F}\cdot d\vec r
+=
+\iint\limits_S
+(\nabla\times\vec F)\cdot\vec n\,dS
+}
+\]
+
+其中：
+
+\[
+\vec F=(P,Q,R)
+\]
+
+旋度：
+
+\[
+\nabla\times\vec F
+=
+\begin{vmatrix}
+\vec i & \vec j & \vec k\\
+\frac{\partial}{\partial x} &
+\frac{\partial}{\partial y} &
+\frac{\partial}{\partial z}\\
+P & Q & R
+\end{vmatrix}
+\]
+
+即：
+
+\[
+\nabla\times\vec F
+=
+\left(
+\frac{\partial R}{\partial y}
+-
+\frac{\partial Q}{\partial z},
+\,
+\frac{\partial P}{\partial z}
+-
+\frac{\partial R}{\partial x},
+\,
+\frac{\partial Q}{\partial x}
+-
+\frac{\partial P}{\partial y}
+\right)
+\]
+
+其中：
+
+\begin{itemize}
+  \item \(\partial S\)：曲面\(S\)的边界闭曲线
+  \item \(\vec n\)：曲面的单位法向量
+  \item \(dS\)：面积微元
+  \item 边界方向与法向满足右手定则
+\end{itemize}
+这里的曲面S是自由取的，只要他的边界是所求积分路径，那么随意可取，平面，球面，或者别的什么东西。
+
+所以S怎么取？送大家个例题感受一下
+\begin{framed}
+\textbf{例题：利用斯托克斯公式计算曲线积分}
+
+计算曲线积分：
+\[
+I=\oint\limits_{\Gamma}
+(y^2-z^2)\,dx
++
+(z^2-x^2)\,dy
++
+(x^2-y^2)\,dz
+\]
+
+其中\(\Gamma\)是平面：
+\[
+x+y+z=1
+\]
+
+与球面：
+\[
+x^2+y^2+z^2=1
+\]
+
+的交线，从\(z\)轴正向看去为逆时针方向。
+
+
+解:设：
+\[
+\vec F=
+(P,Q,R)
+=
+(y^2-z^2,\ z^2-x^2,\ x^2-y^2)
+\]
+
+由斯托克斯公式：
+\[
+\oint\limits_{\Gamma}\vec F\cdot d\vec r
+=
+\iint\limits_S
+(\nabla\times\vec F)\cdot\vec n\,dS
+\]
+
+其中\(S\)取为平面圆盘：
+\[
+x+y+z=1
+\]
+
+被球面截出的部分。
+
+\textbf{计算旋度}
+
+\[
+\nabla\times\vec F
+=
+\begin{vmatrix}
+\vec i & \vec j & \vec k\\
+\partial_x & \partial_y & \partial_z\\
+y^2-z^2 & z^2-x^2 & x^2-y^2
+\end{vmatrix}
+\]
+
+计算得：
+
+\[
+\nabla\times\vec F
+=
+(-2y-2z,\ -2x-2z,\ -2x-2y)
+\]
+
+\textbf{单位法向量}
+
+平面：
+\[
+x+y+z=1
+\]
+
+的法向量为：
+\[
+(1,1,1)
+\]
+
+单位法向量：
+
+\[
+\vec n=
+\frac{1}{\sqrt3}(1,1,1)
+\]
+
+因此：
+
+\[
+(\nabla\times\vec F)\cdot\vec n
+=
+\frac{-4}{\sqrt3}(x+y+z)
+=
+-\frac{4}{\sqrt3}
+\]
+
+所以：
+
+\[
+I=
+\iint\limits_S
+\frac{-4}{\sqrt3}\,dS
+=
+\frac{-4}{\sqrt3}\cdot \mathrm{Area}(S)
+\]
+
+\textbf{计算圆盘面积}
+
+球心到平面：
+\[
+x+y+z=1
+\]
+
+的距离：
+
+\[
+d=
+\frac{|1|}{\sqrt{1^2+1^2+1^2}}
+=
+\frac1{\sqrt3}
+\]
+
+球半径为：
+\[
+R=1
+\]
+
+故截圆半径：
+
+\[
+r=
+\sqrt{R^2-d^2}
+=
+\sqrt{1-\frac13}
+=
+\sqrt{\frac23}
+\]
+
+于是圆盘面积：
+
+\[
+\mathrm{Area}(S)
+=
+\pi r^2
+=
+\frac{2\pi}{3}
+\]
+
+因此：
+
+\[
+I=
+\frac{-4}{\sqrt3}\cdot\frac{2\pi}{3}
+=
+\frac{-8\sqrt3}{9}\pi
+\]
+
+\textbf{最终答案}
+
+\[
+\boxed{
+I=
+\frac{-8\sqrt3}{9}\pi
+}
+\]
+\end{framed}
+\section{曲面积分}
+\subsection{第一类曲面积分}
+第一类都和重积分一样，不过是一个曲面上的加权平均。
+
+第一类曲面积分标准形式:\[
+\iint_D fdS
+\]D为积分区域,dS是曲面面积元。
+
+接下来简单说说计算方式:
+\subsubsection{参数化}
+多元函数积分到头来也逃不过参数化，不过这里的曲面本质二维了，参数方程需要两个变量了。
+
+比如一个平面,\(\begin{cases}
+  x=m\\
+  y=n\\
+  z=1-m-n
+\end{cases}\)或者单位球面:\(
+\begin{cases}
+  x=\sin\varphi\cos\theta\\
+  y=\sin\varphi\sin\theta\\
+  z=\cos\varphi
+\end{cases}\)
+\subsubsection{取两个切向量}
+表示曲面微元最好的方法当然是模长为其面积的法向量了，完美保存曲面所有信息，但是要求法向量，我们需要通过叉乘生成，这就需要先找两个切向量了。
+
+很幸运，对两个参数分别求偏导得到的向量就是这个曲面的切向量：
+
+\(\vec{r}_m=(x'_m,y'_m,z'_m)dm,\vec{r}_n=(x'_n,y'_n,z'_n)dn\)
+
+这是比较自然的，我们暂且不去证明。
+\subsubsection{计算dS大小}
+一个曲面微元可以近似为以两个切向量张成的平行四边形，所以\(dS=\vec{r}_m\times\vec{r}_n\)
+
+我们往往设\(\vec{r}_m\times\vec{r}_n=(A,B,C)dmdn\),于是面积\(dS=\sqrt{A^2+B^2+C^2}dmdn\)
+
+A,B,C并不好求，所以我们会用到向量叉乘一个重要的公式:\[
+|\vec{r}_m\times\vec{r}_n|^2=|\vec{r}_n|^2|\vec{r}_m|^2-(\vec{r}_n\cdot\vec{r}_m)^2
+\]利用最简单三角函数性质即可证明。
+
+定义\(\begin{cases}
+  E=x_{m}^{'2}+y_{m}^{'2}+z_{m}^{'2}\\
+  F=x'_{m}x'_n+y'_{m}y'_n+z'_{m}z'_n\\
+  G=x_{n}^{'2}+y_{n}^{'2}+z_{n}^{'2}
+\end{cases}\)
+于是\(dS=\sqrt{EG-F^2}dmdn\),这是好算的。
+\subsubsection{代入}
+不妨设两个参数的取值范围为区域D'：\[
+\iint_D fdS=\iint_D' fdmdn\
+\],算重积分即可。
+\subsection{第二类曲面积分:通量/流量的计算}
+我们注意到，第二类曲面，曲线积分都是对向量场说的。
+
+并且到了第二类曲面积分这里，就只会在三维空间中了。至于更高维空间，因为我们缺少微分几何的理论，甚至外微分也不会在这里介绍，所以不会涉及。
+
+依旧先把第二类曲面积分的模样放在这:(\(\vec{f}=(P,Q,R)\))\[
+\iint_S \vec{f}d\vec{S}=\iint_S \vec{f}\frac{\vec{n}}{|\vec{n}|}dS=\iint_S(Pdydz+Qdzdx+Rdxdy)
+\]
+重点是第二个形式。很明显，这是向量场f在曲面法向量方向上的投影，然后在这个曲面上累积起来。仔细回想，以前的磁通量不就是把向量场f变成磁场吗？而水流流量不就是把水流速度抽象成一个向量场f吗？
+所以，第二类曲面积分本质是穿过这个曲面的通量/流量的累积求和。
+
+怎么算的问题已经很明显：找法向量。
+
+第二类曲面积分的问题没有那么多弯弯绕绕，找法向量就完事了！很多区域比如平面，球面，圆锥面，这样的积分曲面很容易找到法向量。
+
+当然，接下来我将从头开始给一个较为系统的做法：
+\subsubsection{参数化}
+把积分曲面参数化，和第一类完全一样。
+\subsubsection{取切向量}
+同上，\(\vec{r}_m=(x'_m,y'_m,z'_m)dm,\vec{r}_n=(x'_n,y'_n,z'_n)dn\)
+\subsubsection{算法向量}
+\(\vec{r}_m\times\vec{r}_n=(A,B,C)dmdn\),这里的\((A,B,C)dmdn\)就是我们找的\(\vec{n}\)
+
+\textbf{法向量是有向的！}题中给出上下侧则可以直接通过法向量z分量正负判断，而内侧外侧则是对于闭合曲面而言，注意一定要区分。
+\subsubsection{代入}
+实际上我们很容易找法向量，所以往往直接从这一步开始。
+
+代入\(\iint_S \vec{f}\frac{\vec{n}}{|\vec{n}|}dS\)，如果法向量按上面的步骤找的，\(dS=|\vec{n}|\)
+
+直接代入得到原式=\(\iint_S'(PA+QB+CR)dmdn\),变成二重积分。
+
+\subsubsection{高斯公式}
+上面就是一般的普适方法。当然和曲线积分类似，对于闭合曲面，我们有简化计算方案：高斯公式。和上面引入旋度一样，这里我们要先引入一个散度的概念。
+
+散度，即\(div\vec{f}=\nabla\cdot\vec{f}=\frac{\partial P}{\partial x}+\frac{\partial Q}{\partial y}+\frac{\partial R}{\partial z}\)表示这个向量场在某一点的”发散“程度。
+
+有关散度的进一步理解见下框:\begin{framed}
+\textbf{从通量微元到散度}
+
+设空间向量场：
+\[
+\vec F=(P(x,y,z),Q(x,y,z),R(x,y,z))
+\]
+
+在点：
+\[
+(x,y,z)
+\]
+
+附近取一个长方体微元：
+
+\[
+dx\times dy\times dz
+\]
+
+我们研究：
+
+\[
+\text{单位体积流出的净通量}
+\]
+
+这就是散度的本质。
+
+\textbf{计算\(x\)方向通量}
+
+右侧面位于：
+\[
+x+dx
+\]
+
+外法向量为：
+\[
+(1,0,0)
+\]
+
+流出通量：
+
+\[
+P(x+dx,y,z)\,dydz
+\]
+
+左侧面位于：
+\[
+x
+\]
+
+外法向量为：
+\[
+(-1,0,0)
+\]
+
+流出通量：
+
+\[
+-P(x,y,z)\,dydz
+\]
+
+因此：
+
+\[
+x\text{方向净流出}
+=
+\left(
+P(x+dx,y,z)-P(x,y,z)
+\right)dydz
+\]
+
+利用泰勒展开：
+
+\[
+P(x+dx,y,z)
+=
+P(x,y,z)
++
+\frac{\partial P}{\partial x}dx
+\]
+
+于是：
+
+\[
+x\text{方向净流出}
+=
+\frac{\partial P}{\partial x}
+\,dxdydz
+\]
+
+\textbf{计算\(y,z\)方向}
+
+同理：
+
+\[
+y\text{方向净流出}
+=
+\frac{\partial Q}{\partial y}
+\,dxdydz
+\]
+
+\[
+z\text{方向净流出}
+=
+\frac{\partial R}{\partial z}
+\,dxdydz
+\]
+
+\textbf{总净流出}
+
+于是整个微元的总净通量：
+
+\[
+d\Phi
+=
+\left(
+\frac{\partial P}{\partial x}
++
+\frac{\partial Q}{\partial y}
++
+\frac{\partial R}{\partial z}
+\right)
+dxdydz
+\]
+
+两边除以体积微元：
+
+\[
+\frac{d\Phi}{dV}
+=
+\frac{\partial P}{\partial x}
++
+\frac{\partial Q}{\partial y}
++
+\frac{\partial R}{\partial z}
+\]
+
+令：
+
+\[
+dV\to0
+\]
+
+得到：
+
+\[
+\boxed{
+\nabla\cdot\vec F
+=
+\frac{\partial P}{\partial x}
++
+\frac{\partial Q}{\partial y}
++
+\frac{\partial R}{\partial z}
+}
+\]
+
+这就是散度。
+
+\textbf{散度的物理意义}
+
+因此：
+
+\[
+\boxed{
+\text{散度=单位体积的净流出通量}
+}
+\]
+
+\begin{itemize}
+  \item 若：
+  \[
+  \nabla\cdot\vec F>0
+  \]
+  表示该点附近像“源”，流体向外发散。
+
+  \item 若：
+  \[
+  \nabla\cdot\vec F<0
+  \]
+  表示该点附近像“汇”，流体向内汇聚。
+
+  \item 若：
+  \[
+  \nabla\cdot\vec F=0
+  \]
+  表示局部没有净产生与消失。
+\end{itemize}
+\end{framed}
+那么高斯公式就是:\[
+\oiint_{S^+}\vec{f}d\vec{S}=\iiint_V(\nabla\cdot\vec{f})dxdydz
+\]
+注意，这里一定是曲面正向对应内部。
+
+和格林公式一样，高斯公式有严格的适用范围，也有挖洞法的应用。并且，这里的挖洞法有更常用更典型的使用场景(比如分母有\(\frac{3}{2}\)次方，内部有奇点，明明分母是球的形态积分曲面却是椭球面……)
+
+不妨看一道例题:\begin{framed}
+\textbf{例题：高斯公式与挖洞法}
+
+设：
+\[
+\vec F=(P,Q,R)
+\]
+
+其中：
+\[
+P=\frac{x}{(x^2+y^2+z^2)^{3/2}}+yz
+\]
+
+\[
+Q=\frac{y}{(x^2+y^2+z^2)^{3/2}}+xz
+\]
+
+\[
+R=\frac{z}{(x^2+y^2+z^2)^{3/2}}+xy
+\]
+
+记曲面\(\Sigma^+\)为椭球面：
+\[
+\frac{x^2}{4}+\frac{y^2}{9}+\frac{z^2}{25}=1
+\]
+
+的外侧面，\(\vec n\)表示外法向量。
+
+计算：
+\[
+I=
+\iint\limits_{\Sigma^+}
+\vec F\cdot\vec n\,dS
+\]
+
+\textbf{解:}
+注意：
+
+\[
+\frac{x}{(x^2+y^2+z^2)^{3/2}}
+\]
+
+在原点无定义。
+
+不能直接使用高斯公式。
+
+于是采用挖洞法。
+
+在原点附近挖去半径为\(\varepsilon\)的小球：
+
+\[
+x^2+y^2+z^2=\varepsilon^2
+\]
+
+记挖洞后的区域为：
+
+\[
+\Omega_\varepsilon
+\]
+
+其边界为：
+
+\[
+\partial\Omega_\varepsilon
+=
+\Sigma^+
++
+S_\varepsilon
+\]
+
+其中：
+
+\begin{itemize}
+  \item \(\Sigma^+\)：椭球外侧面
+  \item \(S_\varepsilon\)：小球内侧面
+\end{itemize}
+
+此时可用高斯公式：
+
+\[
+\iint_{\Sigma^+}\vec F\cdot\vec n\,dS
++
+\iint_{S_\varepsilon}\vec F\cdot\vec n\,dS
+=
+\iiint_{\Omega_\varepsilon}
+\nabla\cdot\vec F\,dV
+\]
+
+\textbf{计算散度}
+
+先计算：
+
+\[
+\nabla\cdot\vec F
+=
+\frac{\partial P}{\partial x}
++
+\frac{\partial Q}{\partial y}
++
+\frac{\partial R}{\partial z}
+\]
+
+注意：
+
+\[
+\nabla\cdot
+\left(
+\frac{(x,y,z)}{r^3}
+\right)
+=0
+\qquad (r\neq0)
+\]
+
+其中：
+
+\[
+r=\sqrt{x^2+y^2+z^2}
+\]
+
+而：
+
+\[
+\nabla\cdot(yz,xz,xy)
+=
+0+0+0
+=0
+\]
+
+因此：
+
+\[
+\nabla\cdot\vec F=0
+\]
+
+于是：
+
+\[
+\iiint_{\Omega_\varepsilon}
+\nabla\cdot\vec F\,dV
+=0
+\]
+
+故：
+
+\[
+\iint_{\Sigma^+}\vec F\cdot\vec n\,dS
+=
+-
+\iint_{S_\varepsilon}\vec F\cdot\vec n\,dS
+\]
+
+\textbf{计算小球通量}
+
+在小球面：
+
+\[
+r=\varepsilon
+\]
+
+上：
+
+\[
+\vec F
+=
+\frac{(x,y,z)}{\varepsilon^3}
++
+(yz,xz,xy)
+\]
+
+其中：
+
+\[
+(yz,xz,xy)\cdot(x,y,z)
+=3xyz,\text{积分区域关于原点对称，xyz为奇函数，积分为0}
+\]
+
+因此只需计算：
+
+\[
+\frac{(x,y,z)}{r^3}
+\]
+
+注意小球是内侧面，
+
+法向量为：
+
+\[
+\vec n
+=
+-\frac{(x,y,z)}{r}
+\]
+
+于是：
+
+\[
+\vec F\cdot\vec n
+=
+\frac{(x,y,z)}{r^3}
+\cdot
+\left(
+-\frac{(x,y,z)}{r}
+\right)
+=
+-\frac{r^2}{r^4}
+=
+-\frac1{r^2}
+\]
+
+而：
+
+\[
+dS=r^2\sin\theta\,d\theta d\varphi
+\]
+
+故：
+
+\[
+\iint_{S_\varepsilon}
+\vec F\cdot\vec n\,dS
+=
+-\iint_{S_\varepsilon}\frac1{r^2}dS
+=
+-\iint d\Omega
+=
+-4\pi
+\]
+
+因此：
+
+\[
+I
+=
+-(-4\pi)
+=
+4\pi
+\]
+
+\textbf{最终答案}
+
+\[
+\boxed{
+\iint_{\Sigma^+}
+\vec F\cdot\vec n\,dS
+=
+4\pi
+}
+\]
+\end{framed}
+\section{结语}
+完结撒花！以及略去了广义斯托克斯公式没写，因为外微分写起来比较麻烦。
+这个公式统一了牛顿-莱布尼茨公式，高斯公式，斯托克斯公式和格林公式等等，还是比较有意思的。可以自行了解。
+
+\end{document}  
